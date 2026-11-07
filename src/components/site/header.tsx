@@ -145,7 +145,6 @@ export function Header({ route, navigate }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileActivitiesOpen, setMobileActivitiesOpen] = useState(false);
   const parent = NAV_ITEMS.find((i) => i.children);
-  const leafItems = NAV_ITEMS.filter((i) => !i.children);
 
   function go(r: RouteKey) {
     setMobileOpen(false);
@@ -245,87 +244,87 @@ export function Header({ route, navigate }: HeaderProps) {
                 </SheetTitle>
               </SheetHeader>
               <nav aria-label="ناوبری موبایل" className="flex flex-col py-3">
-                {leafItems.map((item) => {
-                  if (item.label === "فعالیت‌ها") return null;
-                  const active = route === item.route;
-                  return (
+                {NAV_ITEMS.map((item) =>
+                  item.children ? (
+                    <div key="activities-mobile">
+                      {/* زیرمنوی فعالیت‌ها — آکاردئونی در جایگاه اصلی منو */}
+                      <button
+                        type="button"
+                        aria-expanded={mobileActivitiesOpen}
+                        onClick={() => setMobileActivitiesOpen((v) => !v)}
+                        className={cn(
+                          "flex w-full items-center justify-between px-6 py-3 text-start text-[15px] transition-colors",
+                          isActivitiesRoute(route)
+                            ? "border-s-2 border-gold bg-brand-soft/70 ps-5 font-bold text-brand"
+                            : "border-s-2 border-transparent font-medium text-ink-soft hover:bg-mist hover:text-brand"
+                        )}
+                      >
+                        {item.label}
+                        <ChevronDown
+                          aria-hidden="true"
+                          className={cn(
+                            "h-4 w-4 transition-transform duration-300",
+                            mobileActivitiesOpen && "rotate-180"
+                          )}
+                        />
+                      </button>
+                      <div
+                        className={cn(
+                          "grid transition-all duration-300",
+                          mobileActivitiesOpen
+                            ? "visible grid-rows-[1fr] opacity-100"
+                            : "invisible grid-rows-[0fr] opacity-0"
+                        )}
+                      >
+                        <div className="overflow-hidden">
+                          <div className="space-y-0.5 py-1 ps-10 pe-5">
+                            {item.children.map((child) => {
+                              const active = route === child.route;
+                              return (
+                                <button
+                                  key={child.route}
+                                  type="button"
+                                  onClick={() => go(child.route)}
+                                  aria-current={active ? "page" : undefined}
+                                  className={cn(
+                                    "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm transition-colors",
+                                    active
+                                      ? "bg-brand-soft/70 font-bold text-brand"
+                                      : "font-medium text-ink-soft hover:bg-mist hover:text-brand"
+                                  )}
+                                >
+                                  <ArchGlyph
+                                    className={cn(
+                                      "h-4 w-3 shrink-0",
+                                      active ? "text-gold" : "text-brand/50"
+                                    )}
+                                    aria-hidden="true"
+                                  />
+                                  {child.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
                     <button
                       key={item.route}
                       type="button"
                       onClick={() => go(item.route as RouteKey)}
-                      aria-current={active ? "page" : undefined}
+                      aria-current={route === item.route ? "page" : undefined}
                       className={cn(
                         "flex items-center justify-between px-6 py-3 text-start text-[15px] transition-colors",
-                        active
+                        route === item.route
                           ? "border-s-2 border-gold bg-brand-soft/70 ps-5 font-bold text-brand"
                           : "border-s-2 border-transparent font-medium text-ink-soft hover:bg-mist hover:text-brand"
                       )}
                     >
                       {item.label}
                     </button>
-                  );
-                })}
-
-                {/* زیرمنوی فعالیت‌ها — آکاردئونی */}
-                <button
-                  type="button"
-                  aria-expanded={mobileActivitiesOpen}
-                  onClick={() => setMobileActivitiesOpen((v) => !v)}
-                  className={cn(
-                    "flex items-center justify-between px-6 py-3 text-start text-[15px] transition-colors",
-                    isActivitiesRoute(route)
-                      ? "border-s-2 border-gold bg-brand-soft/70 ps-5 font-bold text-brand"
-                      : "border-s-2 border-transparent font-medium text-ink-soft hover:bg-mist hover:text-brand"
-                  )}
-                >
-                  {parent?.label}
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={cn(
-                      "h-4 w-4 transition-transform duration-300",
-                      mobileActivitiesOpen && "rotate-180"
-                    )}
-                  />
-                </button>
-                <div
-                  className={cn(
-                    "grid transition-all duration-300",
-                    mobileActivitiesOpen
-                      ? "visible grid-rows-[1fr] opacity-100"
-                      : "invisible grid-rows-[0fr] opacity-0"
-                  )}
-                >
-                  <div className="overflow-hidden">
-                    <div className="space-y-0.5 py-1 ps-10 pe-5">
-                      {parent?.children.map((child) => {
-                        const active = route === child.route;
-                        return (
-                          <button
-                            key={child.route}
-                            type="button"
-                            onClick={() => go(child.route)}
-                            aria-current={active ? "page" : undefined}
-                            className={cn(
-                              "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm transition-colors",
-                              active
-                                ? "bg-brand-soft/70 font-bold text-brand"
-                                : "font-medium text-ink-soft hover:bg-mist hover:text-brand"
-                            )}
-                          >
-                            <ArchGlyph
-                              className={cn(
-                                "h-4 w-3 shrink-0",
-                                active ? "text-gold" : "text-brand/50"
-                              )}
-                              aria-hidden="true"
-                            />
-                            {child.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
+                  )
+                )}
               </nav>
               <div className="mt-auto space-y-3 border-t border-line p-5">
                 <Button
