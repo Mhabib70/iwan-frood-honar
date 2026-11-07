@@ -1,5 +1,5 @@
 import { Container } from "./container";
-import { ArchOutline } from "./arch";
+import { IwanPattern } from "./iwan-pattern";
 import { Reveal } from "./reveal";
 
 interface PageHeaderProps {
@@ -12,9 +12,17 @@ interface PageHeaderProps {
 export function PageHeader({ eyebrow, title, lead }: PageHeaderProps) {
   return (
     <section className="relative overflow-hidden border-b border-line bg-white">
-      <ArchOutline
-        className="pointer-events-none absolute -top-24 start-4 h-[420px] w-[300px] text-brand/[0.07]"
-        strokeWidth={1.2}
+      {/* الگوی ایوانی کمرنگ در پس‌زمینه */}
+      <IwanPattern
+        className="absolute inset-0 h-full w-full text-brand opacity-45"
+        fill="#FFFFFF"
+        height={420}
+        baseH={96}
+        minH={24}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-b from-white/85 via-white/92 to-white/80"
       />
       <Container className="relative py-12 lg:py-16">
         <Reveal>

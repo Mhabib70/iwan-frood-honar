@@ -5,18 +5,24 @@ import { INSTITUTE, NAV_ITEMS, type RouteKey } from "@/lib/content";
 import { Container } from "./container";
 import { LogoMark } from "./logo";
 import { SoonChip } from "./chips";
-import { useInquiry } from "./inquiry";
+import { ArchFrieze } from "./iwan-pattern";
 
 interface FooterProps {
   navigate: (r: RouteKey) => void;
 }
 
 export function Footer({ navigate }: FooterProps) {
-  const inquiry = useInquiry();
+  const mainItems = NAV_ITEMS.filter((i) => !i.children);
+  const activities = NAV_ITEMS.find((i) => i.children)?.children ?? [];
 
   return (
-    <footer className="mt-auto border-t border-line bg-mist pb-[env(safe-area-inset-bottom)]">
-      <Container className="py-12 lg:py-14">
+    <footer className="relative mt-auto border-t border-line bg-mist pb-[env(safe-area-inset-bottom)]">
+      {/* نوار ایوانی ظریف در لبه‌ی بالای فوتر */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-10 overflow-hidden text-brand">
+        <ArchFrieze className="h-full w-full opacity-40" />
+      </div>
+
+      <Container className="relative py-14 lg:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div className="space-y-4">
@@ -35,23 +41,41 @@ export function Footer({ navigate }: FooterProps) {
               «{INSTITUTE.slogan}»
             </p>
             <p className="max-w-xs text-[13px] leading-7 text-ink-soft">
-              فضایی برای آموزش، آفرینش و گسترش فعالیت‌های فرهنگی و هنری، با
-              نگاهی به ریشه‌ها و افقی رو به آینده.
+              بستری برای دیدن، اندیشیدن و گفتگو برای هنر؛ با نگاهی به ریشه‌ها و
+              افقی رو به آینده.
             </p>
           </div>
 
-          {/* Quick links */}
+          {/* Main links */}
           <nav aria-label="پیوندهای سریع" className="space-y-4">
             <h3 className="text-sm font-bold text-ink">دسترسی سریع</h3>
             <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-1">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.key}>
+              {mainItems.map((item) => (
+                <li key={item.route}>
                   <button
                     type="button"
-                    onClick={() => navigate(item.key)}
+                    onClick={() => navigate(item.route as RouteKey)}
                     className="text-[13px] font-medium text-ink-soft transition-colors hover:text-brand"
                   >
                     {item.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Activities */}
+          <nav aria-label="فعالیت‌های مؤسسه" className="space-y-4">
+            <h3 className="text-sm font-bold text-ink">فعالیت‌ها</h3>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-1">
+              {activities.map((child) => (
+                <li key={child.route}>
+                  <button
+                    type="button"
+                    onClick={() => navigate(child.route)}
+                    className="text-[13px] font-medium text-ink-soft transition-colors hover:text-brand"
+                  >
+                    {child.label}
                   </button>
                 </li>
               ))}
@@ -80,36 +104,11 @@ export function Footer({ navigate }: FooterProps) {
             </ul>
             <button
               type="button"
-              onClick={() => inquiry.open()}
+              onClick={() => navigate("contact")}
               className="inline-flex h-9 items-center rounded-full border border-brand/30 px-4 text-[13px] font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
             >
-              ارسال درخواست مشاوره
+              صفحه تماس با ما
             </button>
-          </div>
-
-          {/* Social placeholders */}
-          <div className="space-y-4">
-            <h3 className="text-sm font-bold text-ink">همراه ما</h3>
-            <div className="flex items-center gap-3">
-              {[
-                { icon: Instagram, label: "اینستاگرام" },
-                { icon: Send, label: "تلگرام" },
-                { icon: Linkedin, label: "لینکدین" },
-              ].map(({ icon: Icon, label }) => (
-                <span
-                  key={label}
-                  title={`${label} — به‌زودی`}
-                  aria-label={`${label} — به‌زودی`}
-                  className="flex h-10 w-10 cursor-default items-center justify-center rounded-full border border-line bg-white text-ink-soft/70"
-                >
-                  <Icon className="h-4.5 w-4.5" aria-hidden="true" />
-                </span>
-              ))}
-            </div>
-            <p className="max-w-[220px] text-[13px] leading-7 text-ink-soft">
-              صفحات اجتماعی مؤسسه در حال آماده‌سازی است و به‌زودی معرفی
-              می‌شوند.
-            </p>
           </div>
         </div>
 
@@ -118,7 +117,7 @@ export function Footer({ navigate }: FooterProps) {
             © ۱۴۰۵ {INSTITUTE.fullName} — کلیه حقوق محفوظ است.
           </p>
           <p className="text-xs leading-6 text-ink-soft">
-            نسخه نخست وب‌سایت؛ برخی اطلاعات به‌زودی تکمیل می‌شود.
+            برخی اطلاعات به‌زودی تکمیل می‌شود.
           </p>
         </div>
       </Container>

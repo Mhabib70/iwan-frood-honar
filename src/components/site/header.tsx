@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Menu } from "lucide-react";
+import { useRef, useState } from "react";
+import { ChevronDown, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -10,22 +10,146 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { NAV_ITEMS, INSTITUTE, type RouteKey } from "@/lib/content";
+import {
+  NAV_ITEMS,
+  INSTITUTE,
+  isActivitiesRoute,
+  type RouteKey,
+} from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { Logo, LogoMark } from "./logo";
-import { useInquiry } from "./inquiry";
+import { ArchGlyph } from "./arch";
 
 interface HeaderProps {
   route: RouteKey;
   navigate: (r: RouteKey) => void;
 }
 
+/** منوی کشویی «فعالیت‌ها» — ظریف و هم‌سو با طراحی کلی */
+function ActivitiesMenu({
+  route,
+  navigate,
+  active,
+}: {
+  route: RouteKey;
+  navigate: (r: RouteKey) => void;
+  active: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const parent = NAV_ITEMS.find((i) => i.children);
+
+  const enter = () => {
+    if (timer.current) clearTimeout(timer.current);
+    setOpen(true);
+  };
+  const leave = () => {
+    timer.current = setTimeout(() => setOpen(false), 140);
+  };
+
+  return (
+    <div
+      ref={wrapRef}
+      className="relative flex h-full items-stretch"
+      onMouseEnter={enter}
+      onMouseLeave={leave}
+      onBlur={(e) => {
+        if (!wrapRef.current?.contains(e.relatedTarget as Node)) {
+          setOpen(false);
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={cn(
+          "relative flex h-full items-center gap-1.5 px-3.5 text-[15px] transition-colors xl:px-4",
+          active
+            ? "font-bold text-brand"
+            : "font-medium text-ink-soft hover:text-brand"
+        )}
+      >
+        {parent?.label}
+        <ChevronDown
+          aria-hidden="true"
+          className={cn(
+            "h-4 w-4 transition-transform duration-300",
+            open && "rotate-180"
+          )}
+        />
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute bottom-0 left-1/2 h-[3px] -translate-x-1/2 rounded-full bg-gold transition-all duration-300",
+            active ? "w-7 opacity-100" : "w-0 opacity-0"
+          )}
+        />
+      </button>
+
+      <div
+        className={cn(
+          "absolute top-full start-0 min-w-56 pt-2 transition-all duration-200",
+          open
+            ? "visible translate-y-0 opacity-100"
+            : "invisible -translate-y-1 opacity-0"
+        )}
+      >
+        <div
+          role="menu"
+          aria-label={parent?.label}
+          className="overflow-hidden rounded-2xl border border-line bg-white/97 py-2 shadow-[0_24px_50px_-30px_rgba(35,31,32,0.3)] backdrop-blur"
+        >
+          {parent?.children.map((child) => {
+            const childActive = route === child.route;
+            return (
+              <button
+                key={child.route}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  navigate(child.route);
+                }}
+                aria-current={childActive ? "page" : undefined}
+                className={cn(
+                  "flex w-full items-center gap-2.5 px-5 py-2.5 text-start text-sm transition-colors",
+                  childActive
+                    ? "bg-brand-soft/70 font-bold text-brand"
+                    : "font-medium text-ink-soft hover:bg-mist hover:text-brand"
+                )}
+              >
+                <ArchGlyph
+                  className={cn(
+                    "h-4 w-3 shrink-0",
+                    childActive ? "text-gold" : "text-brand/50"
+                  )}
+                  aria-hidden="true"
+                />
+                {child.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Header({ route, navigate }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const inquiry = useInquiry();
+  const [mobileActivitiesOpen, setMobileActivitiesOpen] = useState(false);
+  const parent = NAV_ITEMS.find((i) => i.children);
+  const leafItems = NAV_ITEMS.filter((i) => !i.children);
 
   function go(r: RouteKey) {
     setMobileOpen(false);
+    setMobileActivitiesOpen(false);
     navigate(r);
   }
 
@@ -52,17 +176,23 @@ export function Header({ route, navigate }: HeaderProps) {
 
         {/* Desktop nav */}
         <nav aria-label="ناوبری اصلی" className="hidden h-full items-stretch lg:flex">
-          {NAV_ITEMS.map((item) => {
-            const active = route === item.key;
-            return (
+          {NAV_ITEMS.map((item) =>
+            item.children ? (
+              <ActivitiesMenu
+                key="activities"
+                route={route}
+                navigate={navigate}
+                active={isActivitiesRoute(route)}
+              />
+            ) : (
               <button
-                key={item.key}
+                key={item.route}
                 type="button"
-                onClick={() => go(item.key)}
-                aria-current={active ? "page" : undefined}
+                onClick={() => go(item.route as RouteKey)}
+                aria-current={route === item.route ? "page" : undefined}
                 className={cn(
                   "relative flex h-full items-center px-3.5 text-[15px] transition-colors xl:px-4",
-                  active
+                  route === item.route
                     ? "font-bold text-brand"
                     : "font-medium text-ink-soft hover:text-brand"
                 )}
@@ -72,22 +202,22 @@ export function Header({ route, navigate }: HeaderProps) {
                   aria-hidden="true"
                   className={cn(
                     "absolute bottom-0 left-1/2 h-[3px] -translate-x-1/2 rounded-full bg-gold transition-all duration-300",
-                    active ? "w-7 opacity-100" : "w-0 opacity-0"
+                    route === item.route ? "w-7 opacity-100" : "w-0 opacity-0"
                   )}
                 />
               </button>
-            );
-          })}
+            )
+          )}
         </nav>
 
         {/* CTA — end side (left in RTL) */}
         <div className="flex items-center gap-2">
           <Button
             type="button"
-            onClick={() => inquiry.open()}
+            onClick={() => go("contact")}
             className="hidden h-10 rounded-full bg-brand px-5 text-sm font-semibold text-white shadow-[0_10px_24px_-14px_rgba(50,112,126,0.7)] hover:bg-brand-deep sm:inline-flex"
           >
-            درخواست مشاوره
+            تماس با ما
           </Button>
 
           {/* Mobile menu */}
@@ -115,13 +245,14 @@ export function Header({ route, navigate }: HeaderProps) {
                 </SheetTitle>
               </SheetHeader>
               <nav aria-label="ناوبری موبایل" className="flex flex-col py-3">
-                {NAV_ITEMS.map((item) => {
-                  const active = route === item.key;
+                {leafItems.map((item) => {
+                  if (item.label === "فعالیت‌ها") return null;
+                  const active = route === item.route;
                   return (
                     <button
-                      key={item.key}
+                      key={item.route}
                       type="button"
-                      onClick={() => go(item.key)}
+                      onClick={() => go(item.route as RouteKey)}
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "flex items-center justify-between px-6 py-3 text-start text-[15px] transition-colors",
@@ -134,17 +265,75 @@ export function Header({ route, navigate }: HeaderProps) {
                     </button>
                   );
                 })}
+
+                {/* زیرمنوی فعالیت‌ها — آکاردئونی */}
+                <button
+                  type="button"
+                  aria-expanded={mobileActivitiesOpen}
+                  onClick={() => setMobileActivitiesOpen((v) => !v)}
+                  className={cn(
+                    "flex items-center justify-between px-6 py-3 text-start text-[15px] transition-colors",
+                    isActivitiesRoute(route)
+                      ? "border-s-2 border-gold bg-brand-soft/70 ps-5 font-bold text-brand"
+                      : "border-s-2 border-transparent font-medium text-ink-soft hover:bg-mist hover:text-brand"
+                  )}
+                >
+                  {parent?.label}
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cn(
+                      "h-4 w-4 transition-transform duration-300",
+                      mobileActivitiesOpen && "rotate-180"
+                    )}
+                  />
+                </button>
+                <div
+                  className={cn(
+                    "grid transition-all duration-300",
+                    mobileActivitiesOpen
+                      ? "visible grid-rows-[1fr] opacity-100"
+                      : "invisible grid-rows-[0fr] opacity-0"
+                  )}
+                >
+                  <div className="overflow-hidden">
+                    <div className="space-y-0.5 py-1 ps-10 pe-5">
+                      {parent?.children.map((child) => {
+                        const active = route === child.route;
+                        return (
+                          <button
+                            key={child.route}
+                            type="button"
+                            onClick={() => go(child.route)}
+                            aria-current={active ? "page" : undefined}
+                            className={cn(
+                              "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm transition-colors",
+                              active
+                                ? "bg-brand-soft/70 font-bold text-brand"
+                                : "font-medium text-ink-soft hover:bg-mist hover:text-brand"
+                            )}
+                          >
+                            <ArchGlyph
+                              className={cn(
+                                "h-4 w-3 shrink-0",
+                                active ? "text-gold" : "text-brand/50"
+                              )}
+                              aria-hidden="true"
+                            />
+                            {child.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
               </nav>
               <div className="mt-auto space-y-3 border-t border-line p-5">
                 <Button
                   type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    inquiry.open();
-                  }}
+                  onClick={() => go("contact")}
                   className="h-11 w-full rounded-full bg-brand text-sm font-semibold hover:bg-brand-deep"
                 >
-                  درخواست مشاوره
+                  تماس با ما
                 </Button>
                 <p className="text-center text-xs font-medium text-ink-soft">
                   {INSTITUTE.slogan}

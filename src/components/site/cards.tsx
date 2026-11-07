@@ -1,134 +1,184 @@
 "use client";
 
-import Image from "next/image";
-import { Clock3 } from "lucide-react";
-import type { Course, GalleryItem, NewsItem } from "@/lib/content";
+import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { Activity, EventItem } from "@/lib/content";
+import { ArchCard, ArchPanel } from "./arch";
 import { SoonChip, SoftChip } from "./chips";
-import { useInquiry } from "./inquiry";
 
-/* ---------------- Course card ---------------- */
+/* ---------------- Activity card (کارت ایوانی فعالیت) ---------------- */
 
-export function CourseCard({
-  course,
+export function ActivityCard({
+  activity,
+  index,
+  onOpen,
   className,
 }: {
-  course: Course;
-  className?: string;
-}) {
-  const inquiry = useInquiry();
-  return (
-    <article
-      className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-card-hover",
-        className
-      )}
-    >
-      <div className="relative aspect-[4/3] overflow-hidden">
-        <Image
-          src={course.image}
-          alt={course.title}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.045]"
-        />
-        <span className="absolute start-3 top-3 rounded-full border border-white/40 bg-white/90 px-3 py-1 text-xs font-semibold text-brand-deep backdrop-blur">
-          {course.category}
-        </span>
-      </div>
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <h3 className="text-lg font-bold text-ink">{course.title}</h3>
-        <p className="text-[13px] leading-7 text-ink-soft">{course.description}</p>
-        <div className="mt-auto space-y-3 pt-1">
-          <p className="flex items-center gap-1.5 text-xs text-ink-soft">
-            <Clock3 className="h-3.5 w-3.5 text-gold-deep" aria-hidden="true" />
-            برنامه کلاس‌ها و ثبت‌نام: به‌زودی
-          </p>
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line/80 pt-3">
-            <SoftChip tone="gold" className="whitespace-nowrap">
-              {course.level}
-            </SoftChip>
-            <button
-              type="button"
-              onClick={() => inquiry.open(course.title)}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-semibold text-brand transition-all hover:gap-2.5"
-            >
-              درخواست اطلاعات
-              <span aria-hidden="true">←</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-/* ---------------- News card ---------------- */
-
-export function NewsCard({
-  item,
-  horizontal = false,
-  className,
-}: {
-  item: NewsItem;
-  horizontal?: boolean;
+  activity: Activity;
+  index: number;
+  onOpen: (route: Activity["route"]) => void;
   className?: string;
 }) {
   return (
-    <article
+    <button
+      type="button"
+      onClick={() => onOpen(activity.route)}
       className={cn(
-        "group overflow-hidden rounded-2xl border border-line bg-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-card-hover",
-        horizontal && "grid sm:grid-cols-[190px_1fr]",
+        "group block w-full text-start transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:-translate-y-1",
         className
       )}
+      aria-label={activity.title}
     >
-      <div
-        className={cn(
-          "relative overflow-hidden",
-          horizontal ? "h-40 sm:h-full" : "aspect-[16/10]"
-        )}
+      <ArchCard
+        className="text-brand/30 transition-colors duration-300 group-hover:text-brand/70 group-focus-visible:text-brand/70"
+        glyph={
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-current bg-white text-sm font-bold text-brand/80"
+          >
+            {["۱", "۲", "۳", "۴", "۵", "۶"][index] ?? index + 1}
+          </span>
+        }
       >
-        <Image
-          src={item.image}
-          alt={item.title}
-          fill
-          sizes="(max-width: 640px) 100vw, 320px"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-        />
-      </div>
-      <div className={cn("flex flex-col gap-2.5 p-5", horizontal && "sm:p-6")}>
-        <div className="flex flex-wrap items-center gap-2">
-          <SoftChip tone={item.type === "اخبار" ? "brand" : "gold"}>
-            {item.type}
-          </SoftChip>
-          <SoonChip label="تاریخ انتشار به‌زودی" />
-        </div>
-        <h3 className="font-bold leading-8 text-ink">{item.title}</h3>
-        <p className="text-[13px] leading-7 text-ink-soft">{item.excerpt}</p>
-        <p className="mt-auto pt-2 text-xs font-medium text-ink-soft/80">
-          متن کامل به‌زودی در همین بخش منتشر می‌شود.
+        <h3 className="text-lg font-bold text-ink">{activity.title}</h3>
+        <p className="mt-1 text-[11px] font-semibold text-gold-deep">
+          {activity.tagline}
         </p>
-      </div>
+        <p className="mt-3 line-clamp-3 text-[13px] leading-7 text-ink-soft">
+          {activity.lead}
+        </p>
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[13px] font-semibold text-brand transition-all group-hover:gap-2.5">
+          مشاهده بخش
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        </span>
+      </ArchCard>
+    </button>
+  );
+}
+
+/* ---------------- Event card (کارت ایوانی رویداد) ---------------- */
+
+export function EventCard({
+  item,
+  className,
+}: {
+  item: EventItem;
+  className?: string;
+}) {
+  return (
+    <article className={cn("group h-full", className)}>
+      <ArchCard
+        className="text-brand/30 transition-colors duration-300 group-hover:text-brand/70"
+        glyph={
+          <ArchPanelGlyph type={item.type} />
+        }
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <SoftChip tone="brand">{item.type}</SoftChip>
+          <SoonChip label="تاریخ به‌زودی" />
+        </div>
+        <h3 className="mt-3 font-bold leading-7 text-ink">{item.title}</h3>
+        <p className="mt-2 line-clamp-3 text-[13px] leading-7 text-ink-soft">
+          {item.excerpt}
+        </p>
+        <p className="mt-auto pt-4 text-xs font-medium text-ink-soft/80">
+          جزئیات به‌زودی اعلام می‌شود.
+        </p>
+      </ArchCard>
     </article>
   );
 }
 
-/* ---------------- Gallery tile ---------------- */
-
-export function GalleryTile({ item }: { item: GalleryItem }) {
+function ArchPanelGlyph({ type }: { type: string }) {
+  const initial = type === "اطلاعیه" ? "ا" : type === "گفت‌وگو" ? "گ" : type === "یادداشت" ? "ی" : "ر";
   return (
-    <figure className="group relative aspect-square overflow-hidden rounded-2xl border border-line">
-      <Image
-        src={item.image}
-        alt={item.label}
-        fill
-        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-        className="object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+    <span
+      aria-hidden="true"
+      className="flex h-9 w-9 items-center justify-center rounded-full border border-current bg-white text-sm font-bold text-brand/80"
+    >
+      {initial}
+    </span>
+  );
+}
+
+/* ---------------- Interview placeholder (گفت‌وگوی به‌زودی) ---------------- */
+
+export function InterviewCard({
+  label,
+  className,
+}: {
+  label: string;
+  className?: string;
+}) {
+  return (
+    <div className={cn("group", className)}>
+      <ArchCard
+        dashed
+        className="text-brand/25 transition-colors duration-300 group-hover:text-brand/50"
+        innerClassName="items-center justify-center text-center gap-3"
+        glyph={
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-dashed border-current bg-white text-gold-deep"
+          >
+            <MicGlyph />
+          </span>
+        }
+      >
+        <h3 className="font-bold text-ink">{label}</h3>
+        <p className="text-[13px] leading-7 text-ink-soft">
+          گفت‌وگو با هنرمندان گیلان
+        </p>
+        <SoonChip label="به‌زودی منتشر می‌شود" className="mt-2" />
+      </ArchCard>
+    </div>
+  );
+}
+
+function MicGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
+      <rect
+        x="9"
+        y="3"
+        width="6"
+        height="11"
+        rx="3"
+        stroke="currentColor"
+        strokeWidth="1.6"
       />
-      <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/75 via-ink/35 to-transparent p-4 pt-10 text-white">
-        <p className="text-sm font-semibold">{item.label}</p>
-        <p className="mt-0.5 text-xs text-white/80">{item.category}</p>
-      </figcaption>
-    </figure>
+      <path
+        d="M5.5 11.5C5.5 14.8 8.4 17.5 12 17.5C15.6 17.5 18.5 14.8 18.5 11.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path d="M12 17.5V21" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/* ---------------- Info panel (اعلان جای‌نگهدار) ---------------- */
+
+export function InfoPanel({
+  title,
+  children,
+  className,
+}: {
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <ArchPanel
+      dashed
+      className={cn("text-brand/35", className)}
+      bodyClassName="border-brand/25 bg-mist/40 px-6 py-7 sm:px-8"
+    >
+      <h3 className="font-bold text-ink">{title}</h3>
+      <p className="mt-2 max-w-2xl text-[13px] leading-8 text-ink-soft">
+        {children}
+      </p>
+    </ArchPanel>
   );
 }
