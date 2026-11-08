@@ -16,13 +16,12 @@ import { ArchGlyph } from "@/components/site/arch";
 import { ArchFrieze, IwanPattern } from "@/components/site/iwan-pattern";
 import { ActivityCard, EventCard, InterviewCard } from "@/components/site/cards";
 import { SoonChip } from "@/components/site/chips";
+import { LogoMark } from "@/components/site/logo";
 
 /* ================= Hero ================= */
 
-function Hero({ navigate }: { navigate: (r: RouteKey) => void }) {
-  function scrollToActivities() {
-    document.getElementById("activities")?.scrollIntoView({ behavior: "smooth" });
-  }
+/** لوگوی رسمی مؤسسه + نام کامل — بدون شعار، توضیح اضافه یا دکمه */
+function Hero() {
   return (
     <section className="relative overflow-hidden bg-white">
       {/* پس‌زمینه‌ی الگوی ایوان‌های تکرارشونده */}
@@ -36,49 +35,12 @@ function Hero({ navigate }: { navigate: (r: RouteKey) => void }) {
       />
       <Container className="relative flex min-h-[560px] flex-col items-center justify-center py-20 text-center lg:min-h-[640px] lg:py-24">
         <Reveal className="flex flex-col items-center">
-          <p className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-white/80 px-4 py-1.5 text-xs font-semibold text-brand-deep backdrop-blur">
-            <ArchGlyph className="h-3.5 w-3 text-gold" aria-hidden="true" />
-            {INSTITUTE.fullName}
+          <LogoMark className="h-28 w-28 lg:h-36 lg:w-36" />
+          <p
+            className="mt-8 max-w-2xl text-lg font-bold leading-10 text-ink md:mt-10 md:text-2xl md:leading-[2.6rem]"
+          >
+            مؤسسه فرهنگی هنری تک‌منظوره هنرهای تجسمی استان گیلان
           </p>
-          <h1 className="mt-7 max-w-3xl text-4xl font-extrabold leading-[1.5] text-ink md:text-5xl md:leading-[1.45] xl:text-[3.4rem] xl:leading-[1.4]">
-            ایوانی برای{" "}
-            <span className="relative inline-block text-gold-deep">
-              رویش هنر
-              <svg
-                viewBox="0 0 120 12"
-                aria-hidden="true"
-                className="absolute -bottom-1.5 start-0 w-full text-gold/60"
-              >
-                <path
-                  d="M3 9 C 30 3, 60 3, 117 8"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
-          </h1>
-          <p className="mt-6 max-w-xl text-[15px] leading-9 text-ink-soft md:text-base">
-            {INSTITUTE.heroText}
-          </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={() => navigate("events")}
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-8 text-sm font-semibold text-white shadow-[0_14px_30px_-14px_rgba(50,112,126,0.6)] transition-colors hover:bg-brand-deep"
-            >
-              آخرین رویدادها
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={scrollToActivities}
-              className="inline-flex h-12 items-center rounded-full border border-ink/15 bg-white px-8 text-sm font-semibold text-ink transition-colors hover:border-brand/40 hover:text-brand"
-            >
-              فعالیت‌های ما
-            </button>
-          </div>
         </Reveal>
       </Container>
     </section>
@@ -330,7 +292,7 @@ function ContactStrip({ navigate }: { navigate: (r: RouteKey) => void }) {
 export function HomeView({ navigate }: { navigate: (r: RouteKey) => void }) {
   return (
     <>
-      <Hero navigate={navigate} />
+      <Hero />
       <TriadBand />
       <AboutTeaser navigate={navigate} />
       <ActivitiesGrid navigate={navigate} />

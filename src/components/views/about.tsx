@@ -1,37 +1,12 @@
 "use client";
 
-import { BookOpen, Compass, Feather, Gem, HeartHandshake, Telescope } from "lucide-react";
 import { INSTITUTE } from "@/lib/content";
 import { PageHeader } from "@/components/site/page-header";
 import { Container } from "@/components/site/container";
 import { Reveal } from "@/components/site/reveal";
 import { SectionHeading } from "@/components/site/section-heading";
-import { ArchCard, ArchPanel } from "@/components/site/arch";
 import { IwanPattern } from "@/components/site/iwan-pattern";
 import { InfoPanel } from "@/components/site/cards";
-
-const VALUES = [
-  {
-    icon: Gem,
-    title: "اصالت",
-    text: "احترام به ریشه‌ها و الگوهای اصیل هنر ایرانی.",
-  },
-  {
-    icon: Feather,
-    title: "آرامش",
-    text: "فضایی ساده، صادق و دور از شلوغی برای زیستن هنر.",
-  },
-  {
-    icon: BookOpen,
-    title: "آموختن",
-    text: "مسیری گام‌به‌گام، همراه‌محور و صبورانه برای هنرجویان.",
-  },
-  {
-    icon: HeartHandshake,
-    title: "بهاشتن",
-    text: "زمینه‌سازی برای دیده‌شدن آثار و هنرمندان.",
-  },
-];
 
 export function AboutView() {
   return (
@@ -39,7 +14,7 @@ export function AboutView() {
       <PageHeader
         eyebrow="درباره ما"
         title="درباره ایوان فرود هنر"
-        lead="آشنایی با نگاه، باورها و مسیر مؤسسه فرهنگی و هنری ایوان فرود هنر."
+        lead="آشنایی با نگاه و مسیر مؤسسه فرهنگی و هنری ایوان فرود هنر."
       />
 
       {/* روایت + الگوی ایوانی */}
@@ -87,78 +62,6 @@ export function AboutView() {
                 </div>
               </div>
             </Reveal>
-          </div>
-        </Container>
-      </section>
-
-      {/* مأموریت و چشم‌انداز — پنل‌های ایوانی */}
-      <section className="border-y border-line bg-mist/50 py-16 lg:py-20">
-        <Container>
-          <div className="grid gap-8 md:grid-cols-2 lg:gap-10">
-            <Reveal>
-              <ArchPanel
-                className="h-full text-brand/35"
-                bodyClassName="border-brand/30 bg-white/60 px-7 py-9 sm:px-9"
-              >
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-brand">
-                  <Compass className="h-5.5 w-5.5" aria-hidden="true" />
-                </span>
-                <h3 className="mt-5 text-lg font-bold text-ink">مأموریت ما</h3>
-                <p className="mt-3 text-[15px] leading-9 text-ink-soft">
-                  فراهم‌کردن بستری اصیل و آرام برای دیدن، اندیشیدن و گفت‌وگو
-                  درباره هنر؛ جایی که هر فرد، در هر سطحی از آشنایی با هنر،
-                  بتواند مسیر خود را پیدا کند.
-                </p>
-              </ArchPanel>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <ArchPanel
-                className="h-full text-brand/35"
-                bodyClassName="border-brand/30 bg-white/60 px-7 py-9 sm:px-9"
-              >
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gold-soft text-gold-deep">
-                  <Telescope className="h-5.5 w-5.5" aria-hidden="true" />
-                </span>
-                <h3 className="mt-5 text-lg font-bold text-ink">چشم‌انداز ما</h3>
-                <p className="mt-3 text-[15px] leading-9 text-ink-soft">
-                  کمک به زیستنی هنرمندانه‌تر در جامعه؛ جایی که هنر بخشی از زندگی
-                  روزمره است و آفرینش‌های اصیل، پلی میان نسل‌ها و ریشه‌ها
-                  می‌شوند.
-                </p>
-              </ArchPanel>
-            </Reveal>
-          </div>
-
-          {/* ارزش‌ها — کارت‌های ایوانی */}
-          <div className="mt-16">
-            <SectionHeading
-              eyebrow="ارزش‌ها"
-              title="چهار باور که راه ما را روشن می‌کنند"
-              align="center"
-            />
-            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {VALUES.map((v, i) => (
-                <Reveal key={v.title} delay={i * 0.07} className="h-full">
-                  <div className="group h-full">
-                    <ArchCard
-                      className="text-brand/30 transition-colors duration-300 group-hover:text-brand/70"
-                      glyph={
-                        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-current bg-white text-brand/80">
-                          <v.icon className="h-4 w-4" aria-hidden="true" />
-                        </span>
-                      }
-                    >
-                      <h4 className="text-center font-bold text-ink sm:text-start">
-                        {v.title}
-                      </h4>
-                      <p className="mt-2 text-[13px] leading-7 text-ink-soft">
-                        {v.text}
-                      </p>
-                    </ArchCard>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
           </div>
         </Container>
       </section>

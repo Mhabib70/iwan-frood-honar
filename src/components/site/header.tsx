@@ -145,6 +145,9 @@ export function Header({ route, navigate }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileActivitiesOpen, setMobileActivitiesOpen] = useState(false);
   const parent = NAV_ITEMS.find((i) => i.children);
+  /* «تماس با ما» فقط یک‌بار در منو نمایش داده می‌شود — دکمه CTA با همان جایگاه
+     و عملکرد قبلی؛ از فهرست لینک‌های منو حذف شده تا تکراری نباشد. */
+  const menuItems = NAV_ITEMS.filter((item) => item.route !== "contact");
 
   function go(r: RouteKey) {
     setMobileOpen(false);
@@ -175,7 +178,7 @@ export function Header({ route, navigate }: HeaderProps) {
 
         {/* Desktop nav */}
         <nav aria-label="ناوبری اصلی" className="hidden h-full items-stretch lg:flex">
-          {NAV_ITEMS.map((item) =>
+          {menuItems.map((item) =>
             item.children ? (
               <ActivitiesMenu
                 key="activities"
@@ -244,7 +247,7 @@ export function Header({ route, navigate }: HeaderProps) {
                 </SheetTitle>
               </SheetHeader>
               <nav aria-label="ناوبری موبایل" className="flex flex-col py-3">
-                {NAV_ITEMS.map((item) =>
+                {menuItems.map((item) =>
                   item.children ? (
                     <div key="activities-mobile">
                       {/* زیرمنوی فعالیت‌ها — آکاردئونی در جایگاه اصلی منو */}

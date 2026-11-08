@@ -6,9 +6,7 @@ import { PageHeader } from "@/components/site/page-header";
 import { Container } from "@/components/site/container";
 import { Reveal } from "@/components/site/reveal";
 import { SectionHeading } from "@/components/site/section-heading";
-import { ArchPanel } from "@/components/site/arch";
 import { InfoPanel } from "@/components/site/cards";
-import { SoonChip } from "@/components/site/chips";
 
 /** الگوی مشترک شش صفحه‌ی فعالیت‌ها */
 export function ActivityView({
@@ -33,46 +31,16 @@ export function ActivityView({
       {/* معرفی */}
       <section className="py-14 lg:py-18">
         <Container>
-          <div className="grid gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14">
-            <Reveal>
-              <p className="text-sm font-semibold text-gold-deep">
-                {activity.tagline}
-              </p>
-              <div className="mt-5 space-y-5 text-[15px] leading-9 text-ink-soft">
-                {activity.paragraphs.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.1}>
-              <ArchPanel
-                className="text-brand/35"
-                bodyClassName="border-brand/30 bg-mist/50 px-6 py-7"
-              >
-                <h2 className="text-sm font-bold text-ink">
-                  محورهای {activity.title}
-                </h2>
-                <ul className="mt-4 space-y-2.5">
-                  {activity.focus.map((f) => (
-                    <li
-                      key={f}
-                      className="flex items-center gap-2.5 text-[13px] font-medium text-ink-soft"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-gold"
-                      />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-6 border-t border-line pt-5">
-                  <SoonChip label={activity.placeholder} />
-                </div>
-              </ArchPanel>
-            </Reveal>
-          </div>
+          <Reveal className="max-w-3xl">
+            <p className="text-sm font-semibold text-gold-deep">
+              {activity.tagline}
+            </p>
+            <div className="mt-5 space-y-5 text-[15px] leading-9 text-ink-soft">
+              {activity.paragraphs.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
+          </Reveal>
         </Container>
       </section>
 
