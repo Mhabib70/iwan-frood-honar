@@ -13,7 +13,7 @@ import { Container } from "@/components/site/container";
 import { Reveal } from "@/components/site/reveal";
 import { SectionHeading } from "@/components/site/section-heading";
 import { ArchGlyph } from "@/components/site/arch";
-import { ArchFrieze, IwanPattern } from "@/components/site/iwan-pattern";
+import { IwanPattern } from "@/components/site/iwan-pattern";
 import { ActivityCard, EventCard, InterviewCard } from "@/components/site/cards";
 import { SoonChip } from "@/components/site/chips";
 import { LogoMark } from "@/components/site/logo";
@@ -52,13 +52,12 @@ function Hero() {
 function TriadBand() {
   return (
     <section className="relative overflow-hidden border-y border-line bg-mist/70">
-      {/* نوارهای ایوانی در لبه‌های بالا و پایین بخش */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-11 overflow-hidden text-brand opacity-45">
-        <ArchFrieze className="h-full w-full" />
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-11 rotate-180 overflow-hidden text-brand opacity-45">
-        <ArchFrieze className="h-full w-full" />
-      </div>
+      {/* نوارهای ساده و یکدست برند — بدون نقش و تزئینات */}
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-2 bg-brand" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-2 bg-brand"
+      />
 
       <Container className="relative py-20 text-center lg:py-24">
         <Reveal>
@@ -253,7 +252,7 @@ function EventsBand({ navigate }: { navigate: (r: RouteKey) => void }) {
 
 /* ================= نوار تماس ================= */
 
-function ContactStrip({ navigate }: { navigate: (r: RouteKey) => void }) {
+function ContactStrip() {
   return (
     <section className="py-16 lg:py-24">
       <Container>
@@ -262,21 +261,13 @@ function ContactStrip({ navigate }: { navigate: (r: RouteKey) => void }) {
             <div className="rounded-t-[999px] border-x border-t border-brand/30 bg-mist/50 px-6 pb-10 pt-16">
               <ArchGlyph className="mx-auto h-7 w-5 text-gold" aria-hidden="true" />
               <h2 className="mt-5 text-2xl font-bold text-ink md:text-3xl">
-                در تماس باشیم
+                ارتباط با ایوان فرود هنر
               </h2>
               <p className="mx-auto mt-4 max-w-md text-[15px] leading-8 text-ink-soft">
                 راه‌های ارتباطی مؤسسه به‌زودی از همین صفحه اعلام می‌شود؛ خرسندیم
                 که گفت‌وگو را آغاز کنیم.
               </p>
-              <button
-                type="button"
-                onClick={() => navigate("contact")}
-                className="mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-white shadow-[0_14px_30px_-14px_rgba(50,112,126,0.6)] transition-colors hover:bg-brand-deep"
-              >
-                تماس با ما
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <div className="mt-5 flex justify-center">
+              <div className="mt-6 flex justify-center">
                 <SoonChip label="اطلاعات تماس به‌زودی" />
               </div>
             </div>
@@ -298,7 +289,7 @@ export function HomeView({ navigate }: { navigate: (r: RouteKey) => void }) {
       <ActivitiesGrid navigate={navigate} />
       <InterviewsBand navigate={navigate} />
       <EventsBand navigate={navigate} />
-      <ContactStrip navigate={navigate} />
+      <ContactStrip />
     </>
   );
 }

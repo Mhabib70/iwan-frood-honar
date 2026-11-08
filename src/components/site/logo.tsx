@@ -3,16 +3,17 @@ import { cn } from "@/lib/utils";
 import { INSTITUTE } from "@/lib/content";
 
 /**
- * نشان رسمی مؤسسه — تصویر اصلی لوگو با برش دایره‌ای (نماد ایوان، نقطه سبزآبی
- * و نوشته «ایوان فرود هنر» کاملاً داخل دایره). نسبت مربع ۱:۱ حفظ می‌شود.
+ * نشان رسمی مؤسسه — نشان دایره‌ای قلم‌مویی از تصویر مرجع رسمی
+ * (-5771775626342764454_121.jpg) با پس‌زمینه شفاف؛ بدون هیچ تغییری در
+ * شکل، بافت قلم‌مو، رنگ سبزآبی و فرم دایره‌ای. نسبت مربع ۱:۱ حفظ می‌شود.
  */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <Image
       src="/images/logo.png"
       alt=""
-      width={384}
-      height={384}
+      width={462}
+      height={462}
       aria-hidden="true"
       priority
       className={cn("h-12 w-12 shrink-0 select-none lg:h-14 lg:w-14", className)}
