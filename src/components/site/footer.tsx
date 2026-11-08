@@ -27,7 +27,7 @@ export function Footer({ navigate }: FooterProps) {
           {/* Brand */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <LogoMark className="h-11 w-11" />
+              <LogoMark />
               <div className="leading-tight">
                 <p className="text-[15px] font-extrabold text-ink">
                   {INSTITUTE.shortName}

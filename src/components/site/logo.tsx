@@ -1,21 +1,22 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { INSTITUTE } from "@/lib/content";
 
-/** Arch + sprout monogram of the institute. */
+/**
+ * نشان رسمی مؤسسه — برش دایره‌ای از لوگوی اصلی (نماد ایوان، نقطه سبزآبی
+ * و نوشته «ایوان فرد هنر» کاملاً داخل دایره). نسبت مربع ۱:۱ حفظ می‌شود.
+ */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={cn("shrink-0", className)}>
-      <rect width="48" height="48" rx="12" className="fill-brand" />
-      <path
-        d="M13.5 38V21.5C13.5 12.9 18 7 24 5.5C30 7 34.5 12.9 34.5 21.5V38"
-        stroke="#FFFFFF"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <path d="M24 36.5V27" stroke="#C6A341" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M24 31.5Q18.6 30.9 17.8 25.3Q23.2 25.9 24 31.5Z" fill="#C6A341" />
-      <path d="M24 27.5Q29.4 26.9 30.2 21.3Q24.8 21.9 24 27.5Z" fill="#C6A341" />
-    </svg>
+    <Image
+      src="/images/logo-circle.png"
+      alt=""
+      width={382}
+      height={382}
+      aria-hidden="true"
+      priority
+      className={cn("h-12 w-12 shrink-0 select-none lg:h-14 lg:w-14", className)}
+    />
   );
 }
 
@@ -29,7 +30,7 @@ export function Logo({
 }) {
   return (
     <span className={cn("flex items-center gap-3", className)}>
-      <LogoMark className={cn("h-11 w-11", markClassName)} />
+      <LogoMark className={cn("", markClassName)} />
       <span className="flex flex-col items-start leading-tight">
         <span className="text-[17px] font-extrabold text-ink">
           {INSTITUTE.shortName}

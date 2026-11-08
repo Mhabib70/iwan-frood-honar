@@ -13,9 +13,6 @@ export const metadata: Metadata = {
     "هنرهای سنتی",
     "مصاحبه با هنرمندان گیلان",
   ],
-  icons: {
-    icon: "/icon.svg",
-  },
 };
 
 export const viewport: Viewport = {

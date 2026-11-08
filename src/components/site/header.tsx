@@ -162,7 +162,7 @@ export function Header({ route, navigate }: HeaderProps) {
           className="flex items-center gap-3 rounded-xl outline-offset-4 transition-opacity hover:opacity-90"
           aria-label={INSTITUTE.fullName}
         >
-          <LogoMark className="h-10 w-10 lg:h-11 lg:w-11" />
+          <LogoMark />
           <span className="flex flex-col items-start leading-tight">
             <span className="text-[15px] font-extrabold text-ink lg:text-[17px]">
               {INSTITUTE.shortName}
