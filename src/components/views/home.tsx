@@ -12,7 +12,7 @@ import {
 import { Container } from "@/components/site/container";
 import { Reveal } from "@/components/site/reveal";
 import { SectionHeading } from "@/components/site/section-heading";
-import { ArchGlyph } from "@/components/site/arch";
+import { EnsoMark } from "@/components/site/enso";
 import { IwanPattern } from "@/components/site/iwan-pattern";
 import { ActivityCard, EventCard, InterviewCard } from "@/components/site/cards";
 import { SoonChip } from "@/components/site/chips";
@@ -61,10 +61,7 @@ function TriadBand() {
 
       <Container className="relative py-20 text-center lg:py-24">
         <Reveal>
-          <ArchGlyph
-            className="mx-auto h-6 w-4.5 text-gold"
-            aria-hidden="true"
-          />
+          <EnsoMark className="mx-auto h-8 w-8" />
           <div className="mt-8 flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-8 lg:gap-10">
             {TRIAD.words.map((word, i) => (
               <div key={word} className="contents">
@@ -140,7 +137,7 @@ function AboutTeaser({ navigate }: { navigate: (r: RouteKey) => void }) {
                 />
                 <div className="relative flex flex-col items-center gap-4 px-8 pb-12 pt-16 text-center">
                   <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/90 shadow-[0_10px_30px_-18px_rgba(35,31,32,0.35)]">
-                    <ArchGlyph className="h-9 w-7 text-brand" aria-hidden="true" />
+                    <EnsoMark className="h-9 w-9" />
                   </span>
                   <p className="text-lg font-extrabold text-ink">
                     «{INSTITUTE.slogan}»
@@ -259,7 +256,7 @@ function ContactStrip() {
         <Reveal>
           <div className="mx-auto max-w-2xl text-center text-brand/40">
             <div className="rounded-t-[999px] border-x border-t border-brand/30 bg-mist/50 px-6 pb-10 pt-16">
-              <ArchGlyph className="mx-auto h-7 w-5 text-gold" aria-hidden="true" />
+              <EnsoMark className="mx-auto h-9 w-9" />
               <h2 className="mt-5 text-2xl font-bold text-ink md:text-3xl">
                 ارتباط با ایوان فرود هنر
               </h2>

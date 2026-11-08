@@ -18,7 +18,7 @@ import {
 } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { Logo, LogoMark } from "./logo";
-import { ArchGlyph } from "./arch";
+import { EnsoMark } from "./enso";
 
 interface HeaderProps {
   route: RouteKey;
@@ -124,13 +124,7 @@ function ActivitiesMenu({
                     : "font-medium text-ink-soft hover:bg-mist hover:text-brand"
                 )}
               >
-                <ArchGlyph
-                  className={cn(
-                    "h-4 w-3 shrink-0",
-                    childActive ? "text-gold" : "text-brand/50"
-                  )}
-                  aria-hidden="true"
-                />
+                <EnsoMark className="h-4 w-4" />
                 {child.label}
               </button>
             );
@@ -296,13 +290,7 @@ export function Header({ route, navigate }: HeaderProps) {
                                       : "font-medium text-ink-soft hover:bg-mist hover:text-brand"
                                   )}
                                 >
-                                  <ArchGlyph
-                                    className={cn(
-                                      "h-4 w-3 shrink-0",
-                                      active ? "text-gold" : "text-brand/50"
-                                    )}
-                                    aria-hidden="true"
-                                  />
+                                  <EnsoMark className="h-4 w-4" />
                                   {child.label}
                                 </button>
                               );

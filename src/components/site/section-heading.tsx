@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Reveal } from "./reveal";
-import { ArchGlyph } from "./arch";
+import { EnsoMark } from "./enso";
 
 interface SectionHeadingProps {
   eyebrow: string;
@@ -35,7 +35,7 @@ export function SectionHeading({
             centered && "justify-center"
           )}
         >
-          <ArchGlyph className="h-4 w-3 text-gold" />
+          <EnsoMark className="h-[18px] w-[18px]" />
           {eyebrow}
         </p>
         <h2 className="mt-3 text-[26px] font-bold leading-snug text-ink md:text-4xl md:leading-snug">
