@@ -16,6 +16,7 @@ import { IwanPattern } from "@/components/site/iwan-pattern";
 import { ActivityCard, EventCard, InterviewCard } from "@/components/site/cards";
 import { SoonChip } from "@/components/site/chips";
 import { LogoMark } from "@/components/site/logo";
+import { HeroMarble } from "@/components/site/hero-marble";
 
 /* ================= Hero ================= */
 
@@ -34,7 +35,7 @@ function Hero() {
       />
       <Container className="relative flex min-h-[560px] flex-col items-center justify-center py-20 text-center lg:min-h-[640px] lg:py-24">
         <Reveal className="flex flex-col items-center">
-          <LogoMark className="h-28 w-28 lg:h-36 lg:w-36" />
+          <HeroMarble className="h-[280px] w-auto sm:h-[320px] lg:h-[400px]" />
           <p
             className="mt-8 max-w-2xl text-lg font-bold leading-10 text-ink md:mt-10 md:text-2xl md:leading-[2.6rem]"
           >
