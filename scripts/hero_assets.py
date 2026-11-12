@@ -12,6 +12,7 @@
 """
 from PIL import Image, ImageDraw
 import numpy as np
+import json
 from scipy import ndimage
 
 SRC = "upload/-408688121979396349_2580211636611.png"
@@ -96,15 +97,86 @@ alpha = u * 2 * np.pi                       # طول جغرافیایی حول �
 beta = v * np.pi                            # فاصلهٔ قطبی از قطب +X
 dx = np.cos(beta)                           # قطب‌ها روی محور X می‌مانند
 dy = np.sin(beta) * np.cos(alpha)
-S = 0.95                                    # فاصله از لبهٔ دیوار؛ فقط شیشهٔ لبه نمونه‌برداری شود
-sx = np.clip(CX + dx * S * Rt, patch_box[0], patch_box[2] - 1)
-sy = np.clip(CY - dy * S * Rt, patch_box[1], patch_box[3] - 1)
+dz = np.sin(beta) * np.sin(alpha)
+S = 0.95    # فاصله از لبهٔ دیوار در حالت خطی
+C = 0.85    # سقف شعاع نمونه‌برداری — رنگ پس‌زمینهٔ عکس وارد تکسچر نشود
+
+# کلمپ نرم شعاع نمونه‌برداری: تا m<=0.80 خطی؛ از m>=0.99 به بعد روی حلقهٔ C
+# تا نمونه‌ها همیشه داخل شیشهٔ کره بمانند (نه روی لبهٔ مات با پس‌زمینه).
+m = np.sqrt(dx * dx + dy * dy)
+tt = np.clip((m - 0.80) / (0.99 - 0.80), 0.0, 1.0)
+tt = tt * tt * (3.0 - 2.0 * tt)             # smoothstep
+r_eff = ((1.0 - tt) * (m * S) + tt * C) * Rt
+k = r_eff / np.maximum(m, 1e-4)
+sx = np.clip(CX + dx * k, patch_box[0], patch_box[2] - 1)
+sy = np.clip(CY - dy * k, patch_box[1], patch_box[3] - 1)
 tex = np.stack(
     [ndimage.map_coordinates(a[..., c], [sy, sx], order=1, mode="nearest")
      for c in range(3)], axis=-1)
-tex_img = Image.fromarray(np.clip(tex, 0, 255).astype(np.uint8))
+
+# هموارسازی خطیِ ملایم نزدیک قطب‌ها برای کاهش رگه‌های طولی ناشی از تنگ‌شدن قطب
+drow = np.minimum(row, EH - 1 - row)
+wp = np.clip(1.0 - drow / (0.22 * EH), 0.0, 1.0)
+wp = wp * wp * (3.0 - 2.0 * wp)
+blur = np.stack([ndimage.gaussian_filter1d(tex[..., c], 3.0, axis=1) for c in range(3)], axis=-1)
+tex = tex * (1.0 - wp[..., None]) + blur * wp[..., None]
+
+# ---------------------------------------------------------------
+# جداسازی «آلبدو» از «سایه‌زنی وابسته به دید»:
+#   لوگاریتم لوما ≈ چندجمله‌ای هموار از جهت (مدل نورپردازی عکس)
+#   آلبدو = تکسچر ÷ سایه‌زنی — در شیدر دوباره در سایه‌زنیِ «ثابت نسبت به بینا»
+#   ضرب می‌شود؛ در نتیجه امواج می‌چرخند اما هایلایت هرگز به‌صورت نوارِ متحرک
+#   از روی کره عبور نمی‌کند. در θ=۰ بازسازی دقیق پیکسل‌به‌پیکسل است.
+LUMW = np.array([0.299, 0.587, 0.114], np.float32)
+lum = tex @ LUMW
+dirv = np.stack([dx.ravel(), dy.ravel(), dz.ravel()], axis=1)  # (N,3)
+x, y, z = dirv[:, 0], dirv[:, 1], dirv[:, 2]
+one = np.ones_like(x)
+
+def poly_basis(x, y, z, deg):
+    cols = [one]
+    for d in range(1, deg + 1):
+        for i in range(d + 1):
+            for j in range(d + 1 - i):
+                kk = d - i - j
+                cols.append(x ** i * y ** j * z ** kk)
+    return np.stack(cols, axis=1)
+
+for DEG in (3, 4):
+    A = poly_basis(x, y, z, DEG)
+    b = np.log(np.maximum(lum.ravel(), 1.0) / lum.mean())
+    coef, *_ = np.linalg.lstsq(A, b, rcond=None)
+    resid = A @ coef - b
+    print(f"shade fit deg={DEG}: rms={np.sqrt((resid**2).mean()):.4f} "
+          f"max|resid|={np.abs(resid).max():.4f}")
+
+DEG = 4
+A = poly_basis(x, y, z, DEG)
+b = np.log(np.maximum(lum.ravel(), 1.0) / lum.mean())
+shade_coef, *_ = np.linalg.lstsq(A, b, rcond=None)
+fvals = (A @ shade_coef).reshape(EH, EW)
+
+# آلبدو با سقف نرم لوما (~۲۳۲) برای پرهیز از مقادیر افراطی پس از ضرب سایه‌زنی
+alb = tex * np.exp(-fvals)[..., None]
+alum = alb @ LUMW
+AL0, AK = 205.0, 30.0
+alum_c = AL0 + AK * np.tanh(np.maximum(alum - AL0, 0.0) / AK)
+asc = np.where(alum > AL0, alum_c / np.maximum(alum, 1e-3), 1.0)[..., None]
+alb = alb * asc
+
+# مقیاس سراسری برای جا شدن در ۸ بیت (بدون کلیپ)؛ در شیدر با uGain جبران می‌شود
+GAIN = 250.0 / alb.max()
+alb = alb * GAIN
+
+tex_img = Image.fromarray(np.clip(alb, 0, 255).astype(np.uint8))
 tex_img.save("public/images/hero-sphere-map.png")
-print("texture saved:", tex_img.size)
+print("albedo texture saved:", tex_img.size, "gain:", f"{1/GAIN:.4f}")
+
+# ضرایب سایه‌زنی برای شیدر (چندجمله‌ای درجهٔ ۴ روی جهت واحد)
+with open("scripts/hero_shade_coeffs.json", "w") as fp:
+    json.dump({"deg": DEG, "coef": [float(c) for c in shade_coef],
+               "gain": float(1.0 / GAIN)}, fp)
+print("shade coeffs:", " ".join(f"{c:.6f}" for c in shade_coef))
 
 # ------------------------------------------------------- ۳) کرهٔ ثابت جانشین
 RS = R + 1.0

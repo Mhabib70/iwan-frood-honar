@@ -20,7 +20,7 @@ import { HeroMarble } from "@/components/site/hero-marble";
 
 /* ================= Hero ================= */
 
-/** لوگوی رسمی مؤسسه + نام کامل — بدون شعار، توضیح اضافه یا دکمه */
+/** قاب ایوانی مرمری + کرهٔ سه‌بعدی چرخان — بدون شعار، توضیح اضافه یا دکمه */
 function Hero() {
   return (
     <section className="relative overflow-hidden bg-white">
