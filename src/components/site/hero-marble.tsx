@@ -207,9 +207,9 @@ export function HeroMarble({ className }: { className?: string }) {
       style={{ aspectRatio: "1054 / 1492" }}
       aria-hidden="true"
     >
-      {/* قاب ایوانی مرمری — ثابت (کره از آن حذف و ترمیم شده است) */}
+      {/* قاب ایوانی مرمری — ثابت (پس‌زمینهٔ خاکستری حذف و شفاف شده؛ خروجی scripts/hero_bg_transparent.py) */}
       <Image
-        src="/images/hero-arch-marble.jpg"
+        src="/images/hero-arch-marble.png"
         alt=""
         fill
         sizes="(max-width: 640px) 55vw, 320px"
