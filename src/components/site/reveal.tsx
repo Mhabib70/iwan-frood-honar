@@ -13,7 +13,8 @@ interface RevealProps {
 /** Subtle fade-and-rise entrance, calm easing, runs once. */
 export function Reveal({ children, className, delay = 0, y = 18 }: RevealProps) {
   const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+  /* cn در هر دو شاخه تا خروجی SSR و hydration همیشه یکسان بماند */
+  if (reduce) return <div className={cn(className)}>{children}</div>;
   return (
     <motion.div
       className={cn(className)}

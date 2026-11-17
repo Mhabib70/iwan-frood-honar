@@ -105,7 +105,7 @@ function ActivitiesMenu({
           aria-label={parent?.label}
           className="overflow-hidden rounded-2xl border border-line bg-white/97 py-2 shadow-[0_24px_50px_-30px_rgba(35,31,32,0.3)] backdrop-blur"
         >
-          {parent?.children.map((child) => {
+          {parent?.children?.map((child) => {
             const childActive = route === child.route;
             return (
               <button
