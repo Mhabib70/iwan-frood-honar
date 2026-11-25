@@ -4,20 +4,13 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { useEffect, useRef } from "react";
 
-/* هندسهٔ کره در تصویر مرجع — خروجی scripts/hero_assets.py */
-const SPHERE = {
-  left: 0.429791,
-  top: 0.531501,
-  width: 0.148008,
-  height: 0.104558,
-};
-
-/* بوم WebGL کمی بزرگ‌تر از کره تا سیلوئت کره داخل بوم بماند */
+/* مرکز کرهٔ مرجع در تصویر (نرمال‌شده) — مرجع scripts/hero_crop_to_ink.py؛
+   جعبهٔ ثابت زیر بوم WebGL دیگر لازم نیست (کرهٔ مرجع داخل تصویر است) */
 const CANVAS = {
-  left: 0.420512,
-  top: 0.524946,
-  width: 0.166565,
-  height: 0.117668,
+  left: 0.311586,
+  top: 0.471246,
+  width: 0.309456,
+  height: 0.17361,
 };
 
 const toBox = (b: { left: number; top: number; width: number; height: number }) =>
@@ -42,8 +35,8 @@ const REVOLUTION_SECONDS = 7;
  * رنگ و نور شیشه دقیقاً مطابق تصویر مرجع بماند.
  *
  * قاب، پس‌زمینه و سایهٔ کره ثابت‌اند؛ فقط خود کره می‌چرخد.
- * در حالت Reduced-Motion انیمیشن متوقف می‌شود و کرهٔ ثابت مرجع دیده می‌شود؛
- * بدون WebGL هم همان کرهٔ ثابت نمایش داده می‌شود.
+ * کرهٔ مرجع داخل تصویر پایه است: در حالت Reduced-Motion، پیش از بارگذاری
+ * WebGL و در نبود WebGL همان کرهٔ مرجع دیده می‌شود (بدون لایهٔ اضافه).
  */
 export function HeroMarble({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -204,32 +197,25 @@ export function HeroMarble({ className }: { className?: string }) {
     <div
       ref={wrapRef}
       className={cn("relative select-none overflow-hidden", className)}
-      style={{ aspectRatio: "1054 / 1492" }}
+      style={{ aspectRatio: "662 / 1180" }}
       aria-hidden="true"
     >
-      {/* قاب ایوانی مرمری — ثابت (پس‌زمینهٔ خاکستری حذف و شفاف شده؛ خروجی scripts/hero_bg_transparent.py) */}
+      {/* قاب ایوانی مرمری — ثابت (مرجع جدید، پس‌زمینه شفاف و برش تا لبهٔ جوهر؛
+          خروجی scripts/hero_new_reference.py + scripts/hero_crop_to_ink.py) */}
       <Image
         src="/images/hero-arch-marble.png"
         alt=""
         fill
-        sizes="(max-width: 640px) 55vw, 320px"
+        sizes="(max-width: 640px) 45vw, 240px"
         quality={90}
         priority
         draggable={false}
         className="object-cover"
       />
 
-      {/* کرهٔ ثابت مرجع — تا پیش از آماده‌شدن WebGL و در حالت کاهش حرکت */}
-      <div className="absolute" style={toBox(SPHERE)}>
-        <Image
-          src="/images/hero-sphere-static.png"
-          alt=""
-          fill
-          sizes="60px"
-          draggable={false}
-          className="object-contain"
-        />
-      </div>
+      {/* کرهٔ مرجع داخل خود تصویر است: تا پیش از آماده‌شدن WebGL، در حالت
+          کاهش حرکت و بدون WebGL همین کرهٔ مرجع دیده می‌شود؛ پس از اولین رندر،
+          کرهٔ چرخان WebGL (سیلوئت ~۱۸۹px) آن را با حاشیهٔ ~۹px کامل می‌پوشاند */}
 
       {/* کرهٔ سه‌بعدی در حال چرخش */}
       <canvas ref={canvasRef} className="absolute" style={toBox(CANVAS)} />
