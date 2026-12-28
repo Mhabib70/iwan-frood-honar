@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
 # =============================================================================
-# استقرار وب‌سایت ایوان فرود هنر روی سرور Debian
+# استقرار وب‌سایت ایوان فرود هنر روی سرور Debian/Ubuntu
 # وب‌سایت مؤسسهٔ فرهنگی و هنری ایوان فرود هنر — Next.js standalone + systemd + nginx
 #
 # اجرا روی سرور (به‌صورت root):
-#   curl -fsSL https://raw.githubusercontent.com/Mhabib70/iwan-frood-honar/main/deploy/deploy.sh | bash
-# یا اگر فایل را آپلود کرده‌اید:
-#   bash deploy.sh
+#   curl -Ls https://cdn.jsdelivr.net/gh/Mhabib70/iwan-frood-honar@main/deploy/deploy.sh | bash
 #
 # متغیرهای اختیاری قبل از اجرا:
 #   DEPLOY_DIR=/opt/iwan-frood-honar   مسیر نصب
@@ -48,12 +46,25 @@ command -v npm >/dev/null 2>&1 || { err "npm یافت نشد"; exit 1; }
 
 # ---------------------------------------------------------------------------
 log "۳/۸ — دریافت کد پروژه در $DEPLOY_DIR"
+CLONE_OK=0
 if [ -d "$DEPLOY_DIR/.git" ]; then
-    git -C "$DEPLOY_DIR" fetch --all --quiet
-    git -C "$DEPLOY_DIR" reset --hard "origin/$DEPLOY_BRANCH" --quiet
-else
+    if git -C "$DEPLOY_DIR" fetch --all --quiet; then
+        git -C "$DEPLOY_DIR" reset --hard "origin/$DEPLOY_BRANCH" --quiet
+        CLONE_OK=1
+    fi
+fi
+if [ "$CLONE_OK" != "1" ]; then
     rm -rf "$DEPLOY_DIR"
-    git clone --depth 1 --branch "$DEPLOY_BRANCH" "$REPO_URL" "$DEPLOY_DIR" --quiet
+    mkdir -p "$DEPLOY_DIR"
+    if git clone --depth 1 --branch "$DEPLOY_BRANCH" "$REPO_URL" "$DEPLOY_DIR" --quiet 2>/dev/null; then
+        log "کلون گیت موفق بود"
+    else
+        log "git clone ناموفق بود — دانلود tarball از codeload…"
+        curl -fsSL "https://codeload.github.com/Mhabib70/iwan-frood-honar/tar.gz/refs/heads/$DEPLOY_BRANCH" -o /tmp/iwan-src.tar.gz \
+          || { err "دریافت سورس ناموفق بود (هم گیت هم tarball)"; exit 1; }
+        tar -xzf /tmp/iwan-src.tar.gz -C "$DEPLOY_DIR" --strip-components=1
+        rm -f /tmp/iwan-src.tar.gz
+    fi
 fi
 cd "$DEPLOY_DIR"
 
@@ -176,6 +187,9 @@ log "وضعیت سرویس      : $SYSTEMD_OK"
 log "Next.js (:${DEPLOY_PORT}) : HTTP $HTTP_3000"
 log "nginx (:80)       : HTTP $HTTP_80"
 log "IP عمومی سرور     : $SERVER_IP"
+if [ -f /root/.iwan-admin-password ]; then
+    log "رمز پنل مدیریت   : $(cat /root/.iwan-admin-password)"
+fi
 echo "------------------------------------------------------------"
 if [ "$HTTP_80" = "200" ] && [ "$SYSTEMD_OK" = "active" ]; then
     log "✅ استقرار موفق بود — سایت: http://$SERVER_IP"
