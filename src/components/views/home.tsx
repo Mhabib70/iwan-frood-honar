@@ -17,6 +17,12 @@ import { ActivityCard, EventCard, InterviewCard } from "@/components/site/cards"
 import { SoonChip } from "@/components/site/chips";
 import { LogoMark } from "@/components/site/logo";
 import { HeroMarble } from "@/components/site/hero-marble";
+import {
+  toActivityList,
+  toEventList,
+  useSiteData,
+  type SiteData,
+} from "@/lib/use-site-data";
 
 /* ================= Hero ================= */
 
@@ -156,7 +162,13 @@ function AboutTeaser({ navigate }: { navigate: (r: RouteKey) => void }) {
 
 /* ================= فعالیت‌ها ================= */
 
-function ActivitiesGrid({ navigate }: { navigate: (r: RouteKey) => void }) {
+function ActivitiesGrid({
+  navigate,
+  data,
+}: {
+  navigate: (r: RouteKey) => void;
+  data: SiteData | null;
+}) {
   return (
     <section
       id="activities"
@@ -169,7 +181,7 @@ function ActivitiesGrid({ navigate }: { navigate: (r: RouteKey) => void }) {
           description="از نگارخانه و آتلیه تا نشست‌ها، کارگاه‌ها، نمایشگاه‌ها و مقالات؛ حوزه‌هایی که مؤسسه در آن‌ها میزبان هنر است."
         />
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {ACTIVITIES.map((a, i) => (
+          {toActivityList(data, ACTIVITIES).map((a, i) => (
             <Reveal key={a.route} delay={(i % 3) * 0.08} className="h-full">
               <ActivityCard activity={a} index={i} onOpen={navigate} />
             </Reveal>
@@ -182,7 +194,13 @@ function ActivitiesGrid({ navigate }: { navigate: (r: RouteKey) => void }) {
 
 /* ================= مصاحبه با هنرمندان گیلان ================= */
 
-function InterviewsBand({ navigate }: { navigate: (r: RouteKey) => void }) {
+function InterviewsBand({
+  navigate,
+  data,
+}: {
+  navigate: (r: RouteKey) => void;
+  data: SiteData | null;
+}) {
   return (
     <section className="py-16 lg:py-24">
       <Container>
@@ -202,11 +220,21 @@ function InterviewsBand({ navigate }: { navigate: (r: RouteKey) => void }) {
           }
         />
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {INTERVIEWS.upcoming.map((label, i) => (
-            <Reveal key={label} delay={i * 0.08} className="h-full">
-              <InterviewCard label={label} />
-            </Reveal>
-          ))}
+          {(data?.interviews.length ?? 0) > 0
+            ? data!.interviews.map((it, i) => (
+                <Reveal key={it.id} delay={i * 0.08} className="h-full">
+                  <InterviewCard
+                    label={it.title}
+                    subtitle={it.artist ? `گفت‌وگو با ${it.artist}` : undefined}
+                    published
+                  />
+                </Reveal>
+              ))
+            : INTERVIEWS.upcoming.map((label, i) => (
+                <Reveal key={label} delay={i * 0.08} className="h-full">
+                  <InterviewCard label={label} />
+                </Reveal>
+              ))}
         </div>
       </Container>
     </section>
@@ -215,7 +243,13 @@ function InterviewsBand({ navigate }: { navigate: (r: RouteKey) => void }) {
 
 /* ================= آخرین رویدادها ================= */
 
-function EventsBand({ navigate }: { navigate: (r: RouteKey) => void }) {
+function EventsBand({
+  navigate,
+  data,
+}: {
+  navigate: (r: RouteKey) => void;
+  data: SiteData | null;
+}) {
   return (
     <section className="border-y border-line bg-mist/50 py-16 lg:py-24">
       <Container>
@@ -235,7 +269,9 @@ function EventsBand({ navigate }: { navigate: (r: RouteKey) => void }) {
           }
         />
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {EVENTS.slice(0, 3).map((e, i) => (
+          {toEventList(data, EVENTS)
+            .slice(0, 3)
+            .map((e, i) => (
             <Reveal key={e.title} delay={i * 0.08} className="h-full">
               <EventCard item={e} />
             </Reveal>
@@ -277,14 +313,17 @@ function ContactStrip() {
 /* ================= Home ================= */
 
 export function HomeView({ navigate }: { navigate: (r: RouteKey) => void }) {
+  /* محتوای پویا از پنل مدیریت — یک بار برای همهٔ بخش‌های صفحهٔ اصلی */
+  const data = useSiteData();
+
   return (
     <>
       <Hero />
       <TriadBand />
       <AboutTeaser navigate={navigate} />
-      <ActivitiesGrid navigate={navigate} />
-      <InterviewsBand navigate={navigate} />
-      <EventsBand navigate={navigate} />
+      <ActivitiesGrid navigate={navigate} data={data} />
+      <InterviewsBand navigate={navigate} data={data} />
+      <EventsBand navigate={navigate} data={data} />
       <ContactStrip />
     </>
   );

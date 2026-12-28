@@ -105,21 +105,32 @@ function ArchPanelGlyph({ type }: { type: string }) {
 
 export function InterviewCard({
   label,
+  subtitle,
+  published = false,
   className,
 }: {
   label: string;
+  /** زیرنویس کارت — پیش‌فرض: گفت‌وگو با هنرمندان گیلان */
+  subtitle?: string;
+  /** گفت‌وگوی منتشرشدهٔ پنل: بدون قاب نقطه‌چین و بدون نشان «به‌زودی» */
+  published?: boolean;
   className?: string;
 }) {
   return (
-    <div className={cn("group", className)}>
+    <div className={cn("group h-full", className)}>
       <ArchCard
-        dashed
+        dashed={!published}
         className="text-brand/25 transition-colors duration-300 group-hover:text-brand/50"
         innerClassName="items-center justify-center text-center gap-3"
         glyph={
           <span
             aria-hidden="true"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-dashed border-current bg-white text-gold-deep"
+            className={
+              "flex h-9 w-9 items-center justify-center rounded-full border bg-white " +
+              (published
+                ? "border-brand/30 text-[#32707E]"
+                : "border-dashed border-current text-gold-deep")
+            }
           >
             <MicGlyph />
           </span>
@@ -127,9 +138,13 @@ export function InterviewCard({
       >
         <h3 className="font-bold text-ink">{label}</h3>
         <p className="text-[13px] leading-7 text-ink-soft">
-          گفت‌وگو با هنرمندان گیلان
+          {subtitle ?? "گفت‌وگو با هنرمندان گیلان"}
         </p>
-        <SoonChip label="به‌زودی منتشر می‌شود" className="mt-2" />
+        {published ? (
+          <span className="text-xs font-semibold text-[#32707E]">مطالعهٔ گفت‌وگو</span>
+        ) : (
+          <SoonChip label="به‌زودی منتشر می‌شود" className="mt-2" />
+        )}
       </ArchCard>
     </div>
   );

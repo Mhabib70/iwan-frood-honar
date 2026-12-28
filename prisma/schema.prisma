@@ -1,8 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// Prisma schema — وب‌سایت مؤسسه فرهنگی و هنری ایوان فرود هنر
+// مدل‌های پنل مدیریتی: محتوای فعالیت‌ها، مصاحبه‌ها، رویدادها، پیام‌ها و راه‌های تماس
 
 generator client {
   provider = "prisma-client-js"
@@ -13,20 +10,57 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
+/** محتوای شش بخش فعالیت‌ها — مسیرها ساختاری ثابت‌اند (slug) */
+model ActivityContent {
+  id          String   @id @default(cuid())
+  slug        String   @unique // gallery | atelier | sessions | workshops | exhibitions | articles
+  title       String
+  tagline     String
+  lead        String
+  paragraphs  String // JSON: string[]
+  placeholder String
+  published   Boolean  @default(true)
+  updatedAt   DateTime @updatedAt
+}
+
+/** مصاحبه با هنرمندان گیلان */
+model Interview {
   id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
+  title     String
+  artist    String   @default("")
+  summary   String   @default("")
+  published Boolean  @default(false)
+  order     Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
-model Post {
+/** رویدادها و اطلاعیه‌ها */
+model EventPost {
   id        String   @id @default(cuid())
+  type      String // رویداد | گفت‌وگو | یادداشت | اطلاعیه
   title     String
-  content   String?
-  published Boolean  @default(false)
-  authorId  String
+  excerpt   String
+  published Boolean  @default(true)
+  order     Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/** پیام‌های دریافتی از فرم تماس */
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  contact   String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+/** راه‌های تماس — مقدار خالی یعنی «به‌زودی اعلام می‌شود» */
+model ContactChannel {
+  id    String @id @default(cuid())
+  key   String @unique // phone | email | address | hours | socials
+  label String
+  value String @default("")
 }

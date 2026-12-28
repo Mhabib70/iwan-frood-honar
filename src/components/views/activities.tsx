@@ -2,6 +2,7 @@
 
 import { ArrowLeft } from "lucide-react";
 import { ACTIVITIES, getActivity, type Activity, type RouteKey } from "@/lib/content";
+import { toActivityList, useSiteData } from "@/lib/use-site-data";
 import { PageHeader } from "@/components/site/page-header";
 import { Container } from "@/components/site/container";
 import { Reveal } from "@/components/site/reveal";
@@ -16,9 +17,13 @@ export function ActivityView({
   route: RouteKey;
   navigate: (r: RouteKey) => void;
 }) {
-  const activity = getActivity(route);
+  /* محتوای پویا از پنل مدیریت؛ در نبودِ آن، محتوای ثابت */
+  const data = useSiteData();
+  const activity =
+    data?.activities.find((a) => `activities/${a.slug}` === route) ??
+    getActivity(route);
   if (!activity) return null;
-  const others = ACTIVITIES.filter((a) => a.route !== route);
+  const others = toActivityList(data, ACTIVITIES).filter((a) => a.route !== route);
 
   return (
     <>
