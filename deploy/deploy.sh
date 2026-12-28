@@ -4,7 +4,7 @@
 # وب‌سایت مؤسسهٔ فرهنگی و هنری ایوان فرود هنر — Next.js standalone + systemd + nginx
 #
 # اجرا روی سرور (به‌صورت root):
-#   curl -Ls https://cdn.jsdelivr.net/gh/Mhabib70/iwan-frood-honar@main/deploy/deploy.sh | bash
+#   curl -Ls https://cdn.jsdelivr.net/gh/Mhabib70/iwan-frood-honar@main/deploy/deploy.sh -o /tmp/d.sh; bash /tmp/d.sh
 #
 # متغیرهای اختیاری قبل از اجرا:
 #   DEPLOY_DIR=/opt/iwan-frood-honar   مسیر نصب
@@ -78,8 +78,8 @@ fi
 if [ -f .env ]; then
     log ".env از قبل موجود است — دست‌نخورده ماند"
 else
-    ADMIN_PW="${DEPLOY_ADMIN_PASSWORD:-$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 14)}"
-    SESSION_SECRET="$(tr -dc 'a-f0-9' </dev/urandom | head -c 64)"
+    ADMIN_PW="${DEPLOY_ADMIN_PASSWORD:-$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 14 || true)}"
+    SESSION_SECRET="$(tr -dc 'a-f0-9' </dev/urandom | head -c 64 || true)"
     cat > .env <<EOF
 # تولیدشده توسط deploy.sh در $(date '+%Y-%m-%d %H:%M:%S')
 DATABASE_URL=file:$DB_PATH
